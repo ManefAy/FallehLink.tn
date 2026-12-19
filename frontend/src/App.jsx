@@ -13,6 +13,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ClientPanierPage } from './pages/client/ClientPanierPage';
 import { ClientCommandesPage } from './pages/client/ClientCommandesPage';
 import { ClientAssistantPage } from './pages/client/ClientAssistantPage';
+import { AgriculteurDashboardPage } from './pages/agriculteur/AgriculteurDashboardPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { USER_ROLES } from './lib/constants';
 
@@ -32,7 +33,7 @@ export default function App() {
               <Route path="/connexion" element={<LoginPage />} />
               <Route path="/inscription" element={<RegisterPage />} />
 
-              {/* Client Space (Step 3) */}
+              {/* Client Space */}
               <Route
                 path="/client/panier"
                 element={
@@ -63,11 +64,7 @@ export default function App() {
                 path="/agriculteur/dashboard"
                 element={
                   <ProtectedRoute allowedRoles={[USER_ROLES.AGRICULTEUR]}>
-                    <PlaceholderPage
-                      badge="Étape 4"
-                      title="Espace Agriculteur"
-                      description="Vérification, récoltes, stock & invendus, articles, commandes, commissions et diagnostic foliaire IA."
-                    />
+                    <AgriculteurDashboardPage />
                   </ProtectedRoute>
                 }
               />
