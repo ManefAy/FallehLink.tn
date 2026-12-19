@@ -4,6 +4,12 @@ import { ToastProvider } from './context/ToastContext';
 import { MainLayout } from './components/layout/MainLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
+import { CataloguePage } from './pages/CataloguePage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { AgriculteursPage } from './pages/AgriculteursPage';
+import { AgriculteurDetailPage } from './pages/AgriculteurDetailPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { USER_ROLES } from './lib/constants';
 
@@ -14,70 +20,16 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route element={<MainLayout />}>
-              {/* Public */}
+              {/* Public Marketplace & Auth (Step 2) */}
               <Route path="/" element={<HomePage />} />
-              <Route
-                path="/catalogue"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Catalogue des produits & paniers"
-                    description="Filtrage par gouvernorat, catégorie, type d'article et recherche en temps réel."
-                  />
-                }
-              />
-              <Route
-                path="/articles/:id"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Fiche article"
-                    description="Détails du produit ou panier saisonnier, composition et ajout au panier."
-                  />
-                }
-              />
-              <Route
-                path="/agriculteurs"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Producteurs vérifiés"
-                    description="Découvrez les exploitations agricoles vérifiées à travers toute la Tunisie."
-                  />
-                }
-              />
-              <Route
-                path="/agriculteurs/:id"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Profil de l'exploitation"
-                    description="Présentation du producteur vérifié et de ses articles disponibles."
-                  />
-                }
-              />
-              <Route
-                path="/connexion"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Connexion"
-                    description="Accédez à votre espace Client, Agriculteur ou Administrateur."
-                  />
-                }
-              />
-              <Route
-                path="/inscription"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Créer un compte"
-                    description="Inscrivez-vous en tant que Client ou Agriculteur partenaire."
-                  />
-                }
-              />
+              <Route path="/catalogue" element={<CataloguePage />} />
+              <Route path="/articles/:id" element={<ArticleDetailPage />} />
+              <Route path="/agriculteurs" element={<AgriculteursPage />} />
+              <Route path="/agriculteurs/:id" element={<AgriculteurDetailPage />} />
+              <Route path="/connexion" element={<LoginPage />} />
+              <Route path="/inscription" element={<RegisterPage />} />
 
-              {/* Client Space */}
+              {/* Client Space (Step 3) */}
               <Route
                 path="/client/panier"
                 element={
@@ -115,7 +67,7 @@ export default function App() {
                 }
               />
 
-              {/* Agriculteur Space */}
+              {/* Agriculteur Space (Step 4) */}
               <Route
                 path="/agriculteur/dashboard"
                 element={
@@ -129,7 +81,7 @@ export default function App() {
                 }
               />
 
-              {/* Admin Space */}
+              {/* Admin Space (Step 5) */}
               <Route
                 path="/admin/dashboard"
                 element={
