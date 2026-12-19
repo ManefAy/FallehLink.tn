@@ -1,153 +1,120 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { MainLayout } from './components/layout/MainLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { CataloguePage } from './pages/CataloguePage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { AgriculteursPage } from './pages/AgriculteursPage';
+import { AgriculteurDetailPage } from './pages/AgriculteurDetailPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { USER_ROLES } from './lib/constants';
+
+const ClientPanierPage = lazy(() =>
+  import('./pages/client/ClientPanierPage').then((m) => ({ default: m.ClientPanierPage }))
+);
+const ClientCommandesPage = lazy(() =>
+  import('./pages/client/ClientCommandesPage').then((m) => ({ default: m.ClientCommandesPage }))
+);
+const ClientAssistantPage = lazy(() =>
+  import('./pages/client/ClientAssistantPage').then((m) => ({ default: m.ClientAssistantPage }))
+);
+const AgriculteurDashboardPage = lazy(() =>
+  import('./pages/agriculteur/AgriculteurDashboardPage').then((m) => ({
+    default: m.AgriculteurDashboardPage,
+  }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[55vh] items-center justify-center">
+      <div className="glass-panel flex items-center gap-3 rounded-2xl px-6 py-4 text-sm font-semibold text-emerald-900">
+        <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        Chargement de votre espace...
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
-            <Route element={<MainLayout />}>
-              {/* Public */}
-              <Route path="/" element={<HomePage />} />
-              <Route
-                path="/catalogue"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Catalogue des produits & paniers"
-                    description="Filtrage par gouvernorat, catégorie, type d'article et recherche en temps réel."
-                  />
-                }
-              />
-              <Route
-                path="/articles/:id"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Fiche article"
-                    description="Détails du produit ou panier saisonnier, composition et ajout au panier."
-                  />
-                }
-              />
-              <Route
-                path="/agriculteurs"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Producteurs vérifiés"
-                    description="Découvrez les exploitations agricoles vérifiées à travers toute la Tunisie."
-                  />
-                }
-              />
-              <Route
-                path="/agriculteurs/:id"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Profil de l'exploitation"
-                    description="Présentation du producteur vérifié et de ses articles disponibles."
-                  />
-                }
-              />
-              <Route
-                path="/connexion"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Connexion"
-                    description="Accédez à votre espace Client, Agriculteur ou Administrateur."
-                  />
-                }
-              />
-              <Route
-                path="/inscription"
-                element={
-                  <PlaceholderPage
-                    badge="Étape 2"
-                    title="Créer un compte"
-                    description="Inscrivez-vous en tant que Client ou Agriculteur partenaire."
-                  />
-                }
-              />
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route element={<MainLayout />}>
+                  {/* Public Marketplace & Auth */}
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/catalogue" element={<CataloguePage />} />
+                  <Route path="/articles/:id" element={<ArticleDetailPage />} />
+                  <Route path="/agriculteurs" element={<AgriculteursPage />} />
+                  <Route path="/agriculteurs/:id" element={<AgriculteurDetailPage />} />
+                  <Route path="/connexion" element={<LoginPage />} />
+                  <Route path="/inscription" element={<RegisterPage />} />
 
-              {/* Client Space */}
-              <Route
-                path="/client/panier"
-                element={
-                  <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Mon panier"
-                      description="Gestion des quantités, règle d'un seul agriculteur, livraison par zone et paiement simulé."
-                    />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/client/commandes"
-                element={
-                  <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Mes commandes"
-                      description="Suivi des statuts, paiements simulés et historique complet."
-                    />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/client/assistant"
-                element={
-                  <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Assistant d'achat IA"
-                      description="Posez vos questions sur les produits disponibles, meilleurs vendeurs et paniers saisonniers."
-                    />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* Client Space */}
+                  <Route
+                    path="/client/panier"
+                    element={
+                      <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
+                        <ClientPanierPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/client/commandes"
+                    element={
+                      <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
+                        <ClientCommandesPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/client/assistant"
+                    element={
+                      <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
+                        <ClientAssistantPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              {/* Agriculteur Space */}
-              <Route
-                path="/agriculteur/dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={[USER_ROLES.AGRICULTEUR]}>
-                    <PlaceholderPage
-                      badge="Étape 4"
-                      title="Espace Agriculteur"
-                      description="Vérification, récoltes, stock & invendus, articles, commandes, commissions et diagnostic foliaire IA."
-                    />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* Agriculteur Space */}
+                  <Route
+                    path="/agriculteur/dashboard"
+                    element={
+                      <ProtectedRoute allowedRoles={[USER_ROLES.AGRICULTEUR]}>
+                        <AgriculteurDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              {/* Admin Space */}
-              <Route
-                path="/admin/dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={[USER_ROLES.ADMINISTRATEUR]}>
-                    <PlaceholderPage
-                      badge="Étape 5"
-                      title="Administration FellahLink"
-                      description="Vérification des agriculteurs, modération des annonces, catégories, zones de livraison et statistiques globales."
-                    />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* Admin Space */}
+                  <Route
+                    path="/admin/dashboard"
+                    element={
+                      <ProtectedRoute allowedRoles={[USER_ROLES.ADMINISTRATEUR]}>
+                        <AdminDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
