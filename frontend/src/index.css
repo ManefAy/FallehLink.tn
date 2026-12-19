@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-olive-50: #f4f9f4;
+  --color-olive-100: #e5f3e6;
+  --color-olive-200: #cbe6ce;
+  --color-olive-300: #9fd1a6;
+  --color-olive-400: #6ab576;
+  --color-olive-500: #3d954d;
+  --color-olive-600: #287738;
+  --color-olive-700: #1f5f2e;
+  --color-olive-800: #1a4c27;
+  --color-olive-900: #153e21;
+  --color-olive-950: #0a2211;
+
+  --color-harvest-50: #fffaf2;
+  --color-harvest-100: #fef0d6;
+  --color-harvest-200: #fcddac;
+  --color-harvest-300: #f9c477;
+  --color-harvest-400: #f4a141;
+  --color-harvest-500: #ec821b;
+  --color-harvest-600: #d96612;
+  --color-harvest-700: #b44c11;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #f6f9f5;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(167, 243, 208, 0.28) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(253, 230, 138, 0.24) 0px, transparent 45%),
+      radial-gradient(at 50% 100%, rgba(209, 250, 229, 0.25) 0px, transparent 55%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Harmonious FellahLink gradients & glass surfaces */
+.bg-fellah-gradient {
+  background: linear-gradient(135deg, #14532d 0%, #1e6f3d 48%, #2e8b57 100%);
+}
+
+.bg-harvest-gradient {
+  background: linear-gradient(135deg, #d96612 0%, #f4a141 100%);
+}
+
+.bg-soft-mesh {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(34, 197, 94, 0.12), transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.12), transparent 38%),
+    radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.1), transparent 48%);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 10px 30px -12px rgba(20, 83, 45, 0.1),
+    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+.glass-dark {
+  background: linear-gradient(145deg, rgba(20, 62, 33, 0.92), rgba(15, 46, 25, 0.96));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle 3D perspective helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #edf4ee;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a7c9ad;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6ab576;
+}
