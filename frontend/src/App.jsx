@@ -10,6 +10,9 @@ import { AgriculteursPage } from './pages/AgriculteursPage';
 import { AgriculteurDetailPage } from './pages/AgriculteurDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ClientPanierPage } from './pages/client/ClientPanierPage';
+import { ClientCommandesPage } from './pages/client/ClientCommandesPage';
+import { ClientAssistantPage } from './pages/client/ClientAssistantPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { USER_ROLES } from './lib/constants';
 
@@ -20,7 +23,7 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route element={<MainLayout />}>
-              {/* Public Marketplace & Auth (Step 2) */}
+              {/* Public Marketplace & Auth */}
               <Route path="/" element={<HomePage />} />
               <Route path="/catalogue" element={<CataloguePage />} />
               <Route path="/articles/:id" element={<ArticleDetailPage />} />
@@ -34,11 +37,7 @@ export default function App() {
                 path="/client/panier"
                 element={
                   <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Mon panier"
-                      description="Gestion des quantités, règle d'un seul agriculteur, livraison par zone et paiement simulé."
-                    />
+                    <ClientPanierPage />
                   </ProtectedRoute>
                 }
               />
@@ -46,11 +45,7 @@ export default function App() {
                 path="/client/commandes"
                 element={
                   <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Mes commandes"
-                      description="Suivi des statuts, paiements simulés et historique complet."
-                    />
+                    <ClientCommandesPage />
                   </ProtectedRoute>
                 }
               />
@@ -58,11 +53,7 @@ export default function App() {
                 path="/client/assistant"
                 element={
                   <ProtectedRoute allowedRoles={[USER_ROLES.CLIENT]}>
-                    <PlaceholderPage
-                      badge="Étape 3"
-                      title="Assistant d'achat IA"
-                      description="Posez vos questions sur les produits disponibles, meilleurs vendeurs et paniers saisonniers."
-                    />
+                    <ClientAssistantPage />
                   </ProtectedRoute>
                 }
               />
