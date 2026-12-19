@@ -14,7 +14,7 @@ import { ClientPanierPage } from './pages/client/ClientPanierPage';
 import { ClientCommandesPage } from './pages/client/ClientCommandesPage';
 import { ClientAssistantPage } from './pages/client/ClientAssistantPage';
 import { AgriculteurDashboardPage } from './pages/agriculteur/AgriculteurDashboardPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { USER_ROLES } from './lib/constants';
 
 export default function App() {
@@ -59,7 +59,7 @@ export default function App() {
                 }
               />
 
-              {/* Agriculteur Space (Step 4) */}
+              {/* Agriculteur Space */}
               <Route
                 path="/agriculteur/dashboard"
                 element={
@@ -69,16 +69,12 @@ export default function App() {
                 }
               />
 
-              {/* Admin Space (Step 5) */}
+              {/* Admin Space */}
               <Route
                 path="/admin/dashboard"
                 element={
                   <ProtectedRoute allowedRoles={[USER_ROLES.ADMINISTRATEUR]}>
-                    <PlaceholderPage
-                      badge="Étape 5"
-                      title="Administration FellahLink"
-                      description="Vérification des agriculteurs, modération des annonces, catégories, zones de livraison et statistiques globales."
-                    />
+                    <AdminDashboardPage />
                   </ProtectedRoute>
                 }
               />
