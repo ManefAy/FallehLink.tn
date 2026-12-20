@@ -126,3 +126,14 @@ def test_prevision_sans_historique():
 def test_chatbot_meilleures_ventes_prioritaire():
     corps = client.post("/api/v1/chatbot", json={"question": "Quels sont les produits les plus vendus ?"}).json()
     assert corps["intention_detectee"] == "MEILLEURES_VENTES"
+
+
+def test_chatbot_nom_de_region_ne_filtre_pas_les_produits():
+    corps = client.post("/api/v1/chatbot", json={
+        "question": "famma khodra fi Sfax ?",
+        "contexte": {"produits": [
+            {"nom": "Piments de Sfax", "prix": 4.75, "unite": "kg", "stock": 60, "region": "Sfax"},
+            {"nom": "Tomates", "prix": 3.5, "unite": "kg", "stock": 80, "region": "Sfax"},
+        ]},
+    }).json()
+    assert "Piments" in corps["reponse_ia"] and "Tomates" in corps["reponse_ia"]

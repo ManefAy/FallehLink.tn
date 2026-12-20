@@ -34,7 +34,7 @@ export function ClientAssistantPage() {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const bottomRef = useRef(null);
+  const messagesRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -58,7 +58,11 @@ export function ClientAssistantPage() {
   }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll only the conversation box, not the whole page.
+    const box = messagesRef.current;
+    if (box) {
+      box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    }
   }, [exchanges, sending]);
 
   async function askQuestion(text) {
@@ -131,7 +135,7 @@ export function ClientAssistantPage() {
 
       {/* Chat Box */}
       <div className="glass-panel mt-6 flex h-[520px] flex-col overflow-hidden rounded-[2rem]">
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div ref={messagesRef} className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
           {loading ? (
             <div className="flex h-full items-center justify-center gap-2 text-sm font-semibold text-emerald-900">
               <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
@@ -216,7 +220,6 @@ export function ClientAssistantPage() {
               L&apos;assistant consulte le catalogue FellahLink...
             </div>
           )}
-          <div ref={bottomRef} />
         </div>
 
         {/* Input */}
