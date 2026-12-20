@@ -78,7 +78,8 @@ def _filtrer_region(elements: list[dict], region: str | None) -> list[dict]:
 
 def _filtrer_mots(produits: list[dict], question: str) -> list[dict]:
     texte = normaliser(question)
-    mots = {m for m in texte.split() if len(m) >= 4}
+    regions = {mot for g in GOUVERNORATS for mot in normaliser(g).split()}
+    mots = {m for m in texte.split() if len(m) >= 4 and m not in regions}
     trouves = [p for p in produits if mots & set(normaliser(str(p.get("nom", ""))).split())]
     return trouves or produits
 
