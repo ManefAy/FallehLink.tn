@@ -29,8 +29,8 @@ class ZoneLivraison extends Model
     protected function casts(): array
     {
         return [
-            'frais_client' => 'decimal:2',
-            'cout_estime' => 'decimal:2',
+            'frais_client' => 'decimal:3',
+            'cout_estime' => 'decimal:3',
             'delai_estime_jours' => 'integer',
             'est_active' => 'boolean',
         ];

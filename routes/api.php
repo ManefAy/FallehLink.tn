@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Api\V1\Admin\ModerationController;
+use App\Http\Controllers\Api\V1\Admin\UtilisateurController;
 use App\Http\Controllers\Api\V1\Admin\VerificationController;
 use App\Http\Controllers\Api\V1\Agriculteur\ArticleController as AgriculteurArticleController;
 use App\Http\Controllers\Api\V1\Agriculteur\CommandeController as AgriculteurCommandeController;
@@ -26,6 +27,12 @@ Route::prefix('v1')->group(function (): void {
     // Authentification
     Route::prefix('auth')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register'])->name('api.v1.auth.register');
+        Route::post('/mot-de-passe/oublie', [AuthController::class, 'motDePasseOublie'])
+            ->middleware('throttle:6,1')
+            ->name('api.v1.auth.password.forgot');
+        Route::post('/mot-de-passe/reinitialiser', [AuthController::class, 'reinitialiserMotDePasse'])
+            ->middleware('throttle:6,1')
+            ->name('api.v1.auth.password.reset');
         Route::post('/login', [AuthController::class, 'login'])
             ->middleware('throttle:login')
             ->name('api.v1.auth.login');
@@ -62,6 +69,8 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/commandes', [CommandeController::class, 'store'])->name('api.v1.commandes.store');
             Route::post('/commandes/{commande}/paiement/simuler', [CommandeController::class, 'simulerPaiement'])
                 ->name('api.v1.commandes.paiement.simuler');
+            Route::post('/commandes/{commande}/annuler', [CommandeController::class, 'annuler'])
+                ->name('api.v1.commandes.annuler');
 
             Route::get('/ai/chatbot', [AIController::class, 'historiqueChatbot'])->name('api.v1.ai.chatbot.index');
             Route::post('/ai/chatbot', [AIController::class, 'interrogerChatbot'])->name('api.v1.ai.chatbot.store');
@@ -92,6 +101,8 @@ Route::prefix('v1')->group(function (): void {
                     ->name('api.v1.agriculteur.ai.diagnostic.index');
                 Route::post('/ai/diagnostic-plante', [AIController::class, 'demanderDiagnostic'])
                     ->name('api.v1.agriculteur.ai.diagnostic.store');
+                Route::get('/ai/previsions', [AIController::class, 'previsionsDemande'])
+                    ->name('api.v1.agriculteur.ai.previsions');
             });
 
         // Espace Administrateur
@@ -114,6 +125,10 @@ Route::prefix('v1')->group(function (): void {
                 Route::post('/zones-livraison', [ModerationController::class, 'storeZone'])->name('api.v1.admin.zones.store');
                 Route::put('/zones-livraison/{zone}', [ModerationController::class, 'updateZone'])->name('api.v1.admin.zones.update');
                 Route::delete('/zones-livraison/{zone}', [ModerationController::class, 'destroyZone'])->name('api.v1.admin.zones.destroy');
+
+                Route::get('/utilisateurs', [UtilisateurController::class, 'index'])->name('api.v1.admin.utilisateurs.index');
+                Route::patch('/utilisateurs/{utilisateur}/suspension', [UtilisateurController::class, 'suspension'])
+                    ->name('api.v1.admin.utilisateurs.suspension');
 
                 Route::get('/dashboard', [ModerationController::class, 'dashboard'])->name('api.v1.admin.dashboard');
             });

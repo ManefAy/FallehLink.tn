@@ -30,6 +30,7 @@ import { FarmerRecoltesTab } from './FarmerRecoltesTab';
 import { FarmerCommandesTab } from './FarmerCommandesTab';
 import { FarmerDiagnosticTab } from './FarmerDiagnosticTab';
 import { FarmerProfilTab } from './FarmerProfilTab';
+import { FarmerPrevisionsCard } from './FarmerPrevisionsCard';
 
 const TABS = [
   { id: 'overview', label: "Vue d'ensemble", icon: BarChart3 },
@@ -153,13 +154,13 @@ export function AgriculteurDashboardPage() {
                       accent: 'bg-emerald-100 text-emerald-800',
                     },
                     {
-                      label: 'Chiffre d’affaires brut',
+                      label: 'CA livré (en cours : ' + formatTnd(kpi.chiffre_affaires_en_cours) + ')',
                       value: formatTnd(kpi.chiffre_affaires_brut),
                       icon: Coins,
                       accent: 'bg-sky-100 text-sky-800',
                     },
                     {
-                      label: 'Commissions plateforme',
+                      label: 'Commissions (commandes livrées)',
                       value: formatTnd(kpi.total_commissions),
                       icon: BarChart3,
                       accent: 'bg-amber-100 text-amber-800',
@@ -260,6 +261,8 @@ export function AgriculteurDashboardPage() {
                     )}
                   </div>
                 </div>
+
+                <FarmerPrevisionsCard />
               </>
             )}
           </div>

@@ -28,9 +28,14 @@ class ModerationController extends Controller
 
         $validated = $request->validate([
             'est_actif' => ['required', 'boolean'],
+            'motif' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $article->update(['est_actif' => $validated['est_actif']]);
+        $article->update([
+            'est_actif' => $validated['est_actif'],
+            'masque_par_admin' => ! $validated['est_actif'],
+            'motif_moderation' => $validated['est_actif'] ? null : ($validated['motif'] ?? 'Annonce non conforme à la charte.'),
+        ]);
 
         return response()->json([
             'message' => 'Statut de publication modéré.',
@@ -131,12 +136,15 @@ class ModerationController extends Controller
     {
         $commandesActives = Commande::query()
             ->where('statut', '!=', StatutCommande::Annulee->value);
+        $commandesLivrees = Commande::query()
+            ->where('statut', StatutCommande::Livree->value);
 
         return response()->json([
             'utilisateurs' => [
                 'clients' => User::query()->where('role', UserRole::Client->value)->count(),
                 'agriculteurs_total' => User::query()->where('role', UserRole::Agriculteur->value)->count(),
                 'agriculteurs_verifies' => ProfilAgriculteur::query()->where('badge_verifie', true)->count(),
+                'comptes_suspendus' => User::query()->where('actif', false)->count(),
                 'agriculteurs_en_attente' => ProfilAgriculteur::query()->where('statut_verification', StatutVerification::EnAttente->value)->count(),
             ],
             'catalogue' => [
@@ -145,9 +153,13 @@ class ModerationController extends Controller
             ],
             'finances' => [
                 'nombre_commandes' => (clone $commandesActives)->count(),
-                'volume_produits_tnd' => round((float) (clone $commandesActives)->sum('sous_total_produits'), 2),
-                'total_commissions_tnd' => round((float) (clone $commandesActives)->sum('montant_commission'), 2),
-                'contribution_plateforme_tnd' => round((float) (clone $commandesActives)->sum('contribution_plateforme'), 2),
+                'nombre_commandes_livrees' => (clone $commandesLivrees)->count(),
+                'volume_produits_tnd' => round((float) (clone $commandesActives)->sum('sous_total_produits'), 3),
+                'total_commissions_tnd' => round((float) (clone $commandesLivrees)->sum('montant_commission'), 3),
+                'commissions_en_attente_tnd' => round((float) (clone $commandesActives)
+                    ->where('statut', '!=', StatutCommande::Livree->value)
+                    ->sum('montant_commission'), 3),
+                'contribution_plateforme_tnd' => round((float) (clone $commandesLivrees)->sum('contribution_plateforme'), 3),
             ],
         ]);
     }

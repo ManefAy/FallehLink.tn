@@ -25,7 +25,7 @@ class Paiement extends Model
     protected function casts(): array
     {
         return [
-            'montant' => 'decimal:2',
+            'montant' => 'decimal:3',
             'statut' => StatutPaiement::class,
             'est_simule' => 'boolean',
             'date_paiement' => 'datetime',

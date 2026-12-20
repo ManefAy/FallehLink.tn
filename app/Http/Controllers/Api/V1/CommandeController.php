@@ -99,4 +99,16 @@ class CommandeController extends Controller
             'paiement' => new PaiementResource($paiement),
         ]);
     }
+
+    public function annuler(Commande $commande): JsonResponse
+    {
+        Gate::authorize('cancel', $commande);
+
+        $commande = $this->commandeService->annulerParClient($commande);
+
+        return response()->json([
+            'message' => 'Commande annulée. Le stock a été restitué.',
+            'commande' => new CommandeResource($commande),
+        ]);
+    }
 }

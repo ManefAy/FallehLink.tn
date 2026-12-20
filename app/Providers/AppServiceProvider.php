@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\ApiToken;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -59,6 +60,13 @@ class AppServiceProvider extends ServiceProvider
             $request->attributes->set('current_api_token', $tokenRecord);
 
             return $tokenRecord->user;
+        });
+
+        ResetPassword::createUrlUsing(function (User $user, string $token): string {
+            return config('fellahlink.frontend_url').'/reinitialiser-mot-de-passe?'.http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
         });
     }
 }

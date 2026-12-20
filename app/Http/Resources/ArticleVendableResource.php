@@ -22,6 +22,8 @@ class ArticleVendableResource extends JsonResource
             'stock_disponible' => (float) $this->stock_disponible,
             'image_url' => $this->image_url,
             'est_actif' => $this->est_actif,
+            'masque_par_admin' => (bool) $this->masque_par_admin,
+            'motif_moderation' => $this->motif_moderation,
             'date_publication' => $this->date_publication?->toIso8601String(),
             'origine_region' => $this->when($this->isProduit(), $this->origine_region),
             'est_perissable' => $this->when($this->isProduit(), $this->est_perissable),

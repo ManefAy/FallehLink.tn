@@ -24,14 +24,14 @@ class LigneCommande extends Model
     {
         return [
             'quantite' => 'decimal:2',
-            'prix_unitaire_fige' => 'decimal:2',
-            'sous_total_ligne' => 'decimal:2',
+            'prix_unitaire_fige' => 'decimal:3',
+            'sous_total_ligne' => 'decimal:3',
         ];
     }
 
     public function calculerSousTotalLigne(): float
     {
-        return round((float) $this->quantite * (float) $this->prix_unitaire_fige, 2);
+        return round((float) $this->quantite * (float) $this->prix_unitaire_fige, 3);
     }
 
     public function commande(): BelongsTo

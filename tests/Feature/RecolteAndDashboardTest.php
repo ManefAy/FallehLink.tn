@@ -48,10 +48,24 @@ it('records harvests, declares unsold quantities, and computes farmer and admin 
             'quantite' => 2,
         ])->assertOk();
 
-    $this->actingAs($client, 'api')
+    $commandeId = $this->actingAs($client, 'api')
         ->postJson('/api/v1/commandes', [
             'mode_recuperation' => ModeRecuperation::Retrait->value,
-        ])->assertCreated();
+        ])->assertCreated()->json('commande.id');
+
+    // Before delivery, the sale is only "en cours" and no commission is earned yet
+    $this->actingAs($farmer, 'api')
+        ->getJson('/api/v1/agriculteur/dashboard')
+        ->assertOk()
+        ->assertJsonPath('indicateurs.chiffre_affaires_en_cours', 40)
+        ->assertJsonPath('indicateurs.total_commissions', 0);
+
+    // Pickup order: EN_ATTENTE -> CONFIRMEE -> EN_PREPARATION -> LIVREE
+    foreach (['CONFIRMEE', 'EN_PREPARATION', 'LIVREE'] as $statut) {
+        $this->actingAs($farmer, 'api')
+            ->patchJson("/api/v1/agriculteur/commandes/{$commandeId}/statut", ['statut' => $statut])
+            ->assertOk();
+    }
 
     // Farmer dashboard
     $this->actingAs($farmer, 'api')

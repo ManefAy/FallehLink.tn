@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'stock_disponible',
     'image_url',
     'est_actif',
+    'masque_par_admin',
+    'motif_moderation',
     'date_publication',
     'origine_region',
     'est_perissable',
@@ -43,9 +45,10 @@ class ArticleVendable extends Model
     {
         return [
             'type' => TypeArticle::class,
-            'prix_unitaire' => 'decimal:2',
+            'prix_unitaire' => 'decimal:3',
             'stock_disponible' => 'decimal:2',
             'est_actif' => 'boolean',
+            'masque_par_admin' => 'boolean',
             'est_perissable' => 'boolean',
             'date_publication' => 'datetime',
             'date_debut_disponibilite' => 'date',

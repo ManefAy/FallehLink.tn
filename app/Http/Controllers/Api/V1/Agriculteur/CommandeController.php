@@ -64,10 +64,16 @@ class CommandeController extends Controller
             ->where('agriculteur_id', $agriculteur->id)
             ->where('statut', '!=', StatutCommande::Annulee->value);
 
-        $chiffreAffairesBrut = round((float) (clone $commandesValides)->sum('sous_total_produits'), 2);
-        $totalCommissions = round((float) (clone $commandesValides)->sum('montant_commission'), 2);
-        $revenuNet = round((float) (clone $commandesValides)->sum('montant_net_agriculteur'), 2);
+        // Commission is earned only once an order is delivered; other open orders are "en cours".
+        $commandesLivrees = (clone $commandesValides)->where('statut', StatutCommande::Livree->value);
+        $commandesEnCours = (clone $commandesValides)->where('statut', '!=', StatutCommande::Livree->value);
+
+        $chiffreAffairesBrut = round((float) (clone $commandesLivrees)->sum('sous_total_produits'), 3);
+        $totalCommissions = round((float) (clone $commandesLivrees)->sum('montant_commission'), 3);
+        $revenuNet = round((float) (clone $commandesLivrees)->sum('montant_net_agriculteur'), 3);
+        $chiffreAffairesEnCours = round((float) (clone $commandesEnCours)->sum('sous_total_produits'), 3);
         $nombreCommandes = (clone $commandesValides)->count();
+        $nombreCommandesLivrees = (clone $commandesLivrees)->count();
 
         $quantiteInvendueTotale = round((float) Recolte::query()
             ->whereHas('produit', fn ($q) => $q->where('agriculteur_id', $agriculteur->id))
@@ -88,14 +94,16 @@ class CommandeController extends Controller
             ->map(fn ($group, string $zone): array => [
                 'zone' => $zone,
                 'nombre_commandes' => $group->count(),
-                'montant_total' => round((float) $group->sum('sous_total_produits'), 2),
+                'montant_total' => round((float) $group->sum('sous_total_produits'), 3),
             ])
             ->values();
 
         return response()->json([
             'indicateurs' => [
                 'nombre_commandes' => $nombreCommandes,
+                'nombre_commandes_livrees' => $nombreCommandesLivrees,
                 'chiffre_affaires_brut' => $chiffreAffairesBrut,
+                'chiffre_affaires_en_cours' => $chiffreAffairesEnCours,
                 'total_commissions' => $totalCommissions,
                 'revenu_net_agriculteur' => $revenuNet,
                 'quantite_invendue_totale' => $quantiteInvendueTotale,
