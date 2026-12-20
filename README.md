@@ -1,58 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FellahLink.tn
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plateforme tunisienne qui relie des agriculteurs vérifiés aux consommateurs : catalogue par région, panier d'un seul
+agriculteur, paniers saisonniers, commandes avec stock mis à jour en transaction, livraison par zone, paiement simulé,
+tableaux de bord avec commission, et IA via un service FastAPI séparé.
 
-## About Laravel
+| Dossier | Contenu |
+|---|---|
+| `/` | API Laravel 13 (`/api/v1`), MySQL, tests Pest |
+| `frontend/` | Interface React + Vite + Tailwind (voir `frontend/README.md`) |
+| `ai-service/` | Service IA Python FastAPI (voir `ai-service/README.md`) |
+| `database/fellahlink.sql` | Script MySQL (structure + données de démo) pour MySQL Workbench |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Installation (Windows, sans Docker)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Prérequis : PHP 8.4 + Composer (Laravel Herd convient), MySQL Server 8 + MySQL Workbench, Node 20+, Python 3.11+.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Base de données — dans MySQL Workbench : `CREATE DATABASE fellahlink CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
+2. API Laravel, à la racine du projet :
+   ```bash
+   composer install
+   copy .env.example .env        # puis renseignez DB_USERNAME / DB_PASSWORD
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve             # http://127.0.0.1:8000
+   ```
+   Variante sans migrations : importez `database/fellahlink.sql` dans Workbench (Server › Data Import).
+3. Service IA : `ai-service\start.bat` (http://127.0.0.1:8001/docs)
+4. Frontend : `cd frontend && npm install && npm run dev` puis ouvrez http://localhost:5173
 
-## Learning Laravel
+## Comptes de démonstration
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Mot de passe commun : `password123`
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Rôle | E-mail |
+|---|---|
+| Administrateur | `admin@fellahlink.tn` |
+| Client | `client@fellahlink.tn` |
+| Agriculteur vérifié (Sfax) | `agriculteur.sfax@fellahlink.tn` |
+| Agriculteur vérifié (Nabeul) | `agriculteur.nabeul@fellahlink.tn` |
+| Agriculteur en attente | `agriculteur.attente@fellahlink.tn` |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Le seeder ajoute 8 semaines de commandes passées (`HistoriqueVentesSeeder`) pour les tableaux de bord et la prévision IA.
 
-## Agentic Development
+## Règles métier contrôlées côté serveur
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Seul un agriculteur vérifié (et non suspendu) peut vendre ; un panier et une commande = un seul agriculteur.
+- Le stock est vérifié et décrémenté dans une transaction ; il est restitué à l'annulation.
+- Les lignes de commande gardent le prix au moment de l'achat. Montants en TND avec 3 décimales (millimes).
+- Statuts : `EN_ATTENTE → CONFIRMEE → EN_PREPARATION → EN_LIVRAISON → LIVREE` (le retrait sur place saute
+  `EN_LIVRAISON`). L'agriculteur peut refuser jusqu'à la préparation ; le client peut annuler tant que la commande est
+  en attente. Un paiement déjà validé passe à `REMBOURSE`.
+- La commission (6 % par défaut, `FELLAHLINK_COMMISSION_RATE`, figée sur chaque commande) n'est comptée comme perçue
+  qu'une fois la commande livrée.
+- L'administrateur vérifie les agriculteurs, masque une annonce avec un motif (l'agriculteur ne peut pas la republier),
+  et suspend ou réactive un compte avec un motif (jetons révoqués, annonces retirées du catalogue).
+- Mot de passe oublié : lien envoyé par e-mail (`MAIL_MAILER=log` en local : le lien est dans `storage/logs/laravel.log`).
+
+## IA (FastAPI)
+
+- Diagnostic foliaire par photo (agriculteur) — `POST /api/v1/agriculteur/ai/diagnostic-plante`
+- Assistant d'achat (client) — `POST /api/v1/ai/chatbot`
+- Prévision de la demande et alertes stock / invendus (tableau de bord agriculteur) — `GET /api/v1/agriculteur/ai/previsions`
+
+Si le service IA est arrêté, l'application continue : diagnostic enregistré « INDISPONIBLE », réponses de secours du
+chatbot, prévision par moyenne simple.
+
+## Tests
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test                       # API Laravel (Pest)
+cd ai-service && python -m pytest -q   # service IA
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
