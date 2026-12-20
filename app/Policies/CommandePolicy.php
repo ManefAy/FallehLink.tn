@@ -27,6 +27,11 @@ class CommandePolicy
             && (int) $commande->agriculteur_id === (int) $user->id;
     }
 
+    public function cancel(User $user, Commande $commande): bool
+    {
+        return $user->isClient() && (int) $commande->client_id === (int) $user->id;
+    }
+
     public function simulatePayment(User $user, Commande $commande): bool
     {
         return (int) $commande->client_id === (int) $user->id;

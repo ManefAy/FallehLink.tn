@@ -24,6 +24,8 @@ use Illuminate\Support\Str;
     'gouvernorat',
     'role',
     'actif',
+    'motif_suspension',
+    'date_suspension',
     'adresse_par_defaut',
     'date_inscription',
 ])]
@@ -45,6 +47,7 @@ class User extends Authenticatable
             'date_inscription' => 'datetime',
             'password' => 'hashed',
             'actif' => 'boolean',
+            'date_suspension' => 'datetime',
             'role' => UserRole::class,
         ];
     }

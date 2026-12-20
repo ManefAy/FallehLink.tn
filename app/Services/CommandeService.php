@@ -100,7 +100,7 @@ class CommandeService
                 $article->decrementerStock($quantite);
 
                 $prixFige = (float) $article->prix_unitaire;
-                $sousTotalLigne = round($quantite * $prixFige, 2);
+                $sousTotalLigne = round($quantite * $prixFige, 3);
 
                 $lignesCreees->push(LigneCommande::query()->create([
                     'commande_id' => $commande->id,
@@ -148,12 +148,24 @@ class CommandeService
 
     public function changerStatutCommande(Commande $commande, StatutCommande $nouveauStatut): Commande
     {
-        if (in_array($commande->statut, [StatutCommande::Livree, StatutCommande::Annulee], true)) {
+        if ($commande->statut->estCloture()) {
             throw new DomainRuleException("Impossible de modifier le statut d'une commande déjà clôturée.");
         }
 
         if ($commande->statut === $nouveauStatut) {
             return $commande;
+        }
+
+        $avecLivraison = $commande->mode_recuperation === ModeRecuperation::Livraison;
+
+        if (! $commande->statut->peutPasserA($nouveauStatut, $avecLivraison)) {
+            $possibles = collect($commande->statut->transitionsAutorisees($avecLivraison))
+                ->map(fn (StatutCommande $statut): string => $statut->value)
+                ->implode(', ');
+
+            throw new DomainRuleException(
+                "Passage de {$commande->statut->value} à {$nouveauStatut->value} non autorisé. Statuts possibles : ".($possibles ?: 'aucun').'.'
+            );
         }
 
         return DB::transaction(function () use ($commande, $nouveauStatut): Commande {
@@ -168,6 +180,11 @@ class CommandeService
                         $article->stock_disponible = round((float) $article->stock_disponible + (float) $ligne->quantite, 2);
                         $article->save();
                     }
+                }
+
+                $paiement = $commande->loadMissing('paiement')->paiement;
+                if ($paiement && $paiement->statut === StatutPaiement::SimuleValide) {
+                    $paiement->update(['statut' => StatutPaiement::Rembourse]);
                 }
             }
 
@@ -198,12 +215,28 @@ class CommandeService
         });
     }
 
+    /**
+     * Let a client cancel their own order while the farmer has not confirmed it yet.
+     */
+    public function annulerParClient(Commande $commande): Commande
+    {
+        if ($commande->statut !== StatutCommande::EnAttente) {
+            throw new DomainRuleException('Seule une commande en attente peut être annulée par le client.');
+        }
+
+        return $this->changerStatutCommande($commande, StatutCommande::Annulee);
+    }
+
     public function simulerPaiement(Commande $commande, bool $succeed = true): Paiement
     {
         $paiement = $commande->paiement;
 
         if (! $paiement) {
             throw new DomainRuleException('Aucun enregistrement de paiement trouvé pour cette commande.');
+        }
+
+        if ($commande->statut === StatutCommande::Annulee) {
+            throw new DomainRuleException('Impossible de payer une commande annulée.');
         }
 
         if ($paiement->statut === StatutPaiement::SimuleValide) {

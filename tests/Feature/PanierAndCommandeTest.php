@@ -120,7 +120,20 @@ it('enforces single-farmer cart, decrements stock atomically, freezes price, and
 
     expect($orderResp->json('commande.id'))->toBe($orderId);
 
-    // Farmer updates order status to LIVREE and cancels a separate order to restore stock
+    // Farmer must follow the status flow: it cannot jump straight to LIVREE
+    $this->actingAs($farmerA, 'api')
+        ->patchJson("/api/v1/agriculteur/commandes/{$orderId}/statut", [
+            'statut' => StatutCommande::Livree->value,
+        ])
+        ->assertUnprocessable();
+
+    foreach ([StatutCommande::EnPreparation, StatutCommande::EnLivraison] as $etape) {
+        $this->actingAs($farmerA, 'api')
+            ->patchJson("/api/v1/agriculteur/commandes/{$orderId}/statut", ['statut' => $etape->value])
+            ->assertOk()
+            ->assertJsonPath('commande.statut', $etape->value);
+    }
+
     $this->actingAs($farmerA, 'api')
         ->patchJson("/api/v1/agriculteur/commandes/{$orderId}/statut", [
             'statut' => StatutCommande::Livree->value,

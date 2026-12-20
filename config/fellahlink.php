@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'frontend_url' => rtrim((string) env('FELLAHLINK_FRONTEND_URL', 'http://localhost:5173'), '/'),
+
     'commission_rate' => (float) env('FELLAHLINK_COMMISSION_RATE', 0.06),
 
     'ai_service' => [

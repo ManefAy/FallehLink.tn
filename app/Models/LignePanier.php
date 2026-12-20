@@ -27,7 +27,7 @@ class LignePanier extends Model
 
     public function calculerSousTotal(): float
     {
-        return round((float) $this->quantite * (float) $this->articleVendable->prix_unitaire, 2);
+        return round((float) $this->quantite * (float) $this->articleVendable->prix_unitaire, 3);
     }
 
     public function panier(): BelongsTo

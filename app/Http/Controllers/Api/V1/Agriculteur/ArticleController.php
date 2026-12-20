@@ -115,6 +115,12 @@ class ArticleController extends Controller
             'date_fin_disponibilite' => ['sometimes', 'nullable', 'date'],
         ]);
 
+        if ($article->masque_par_admin && ($validated['est_actif'] ?? false)) {
+            throw new DomainRuleException(
+                "Cette annonce a été masquée par l'administration ({$article->motif_moderation}). Contactez le support pour la réactiver."
+            );
+        }
+
         $article->update($validated);
 
         return response()->json([

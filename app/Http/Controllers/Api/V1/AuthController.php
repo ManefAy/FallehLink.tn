@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
@@ -83,7 +84,9 @@ class AuthController extends Controller
 
         if (! $user->actif) {
             return response()->json([
-                'message' => 'Ce compte est désactivé.',
+                'message' => $user->motif_suspension
+                    ? "Ce compte est suspendu : {$user->motif_suspension}"
+                    : 'Ce compte est désactivé.',
             ], 403);
         }
 
@@ -146,6 +149,49 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Profil mis à jour.',
             'user' => new UserResource($user->load('profilAgriculteur')),
+        ]);
+    }
+
+    /**
+     * Send a password reset link (the mail goes to the log mailer in development).
+     */
+    public function motDePasseOublie(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        Password::sendResetLink(['email' => $validated['email']]);
+
+        return response()->json([
+            'message' => 'Si un compte existe pour cette adresse, un lien de réinitialisation vient d\'être envoyé.',
+        ]);
+    }
+
+    public function reinitialiserMotDePasse(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $statut = Password::reset(
+            $validated,
+            function (User $user, string $password): void {
+                $user->forceFill(['password' => $password])->save();
+                $user->apiTokens()->delete();
+            }
+        );
+
+        if ($statut !== Password::PasswordReset) {
+            return response()->json([
+                'message' => 'Lien de réinitialisation invalide ou expiré.',
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Mot de passe réinitialisé. Vous pouvez vous connecter.',
         ]);
     }
 }

@@ -41,35 +41,35 @@ class Commande extends Model
             'date_commande' => 'datetime',
             'statut' => StatutCommande::class,
             'mode_recuperation' => ModeRecuperation::class,
-            'sous_total_produits' => 'decimal:2',
+            'sous_total_produits' => 'decimal:3',
             'taux_commission' => 'decimal:4',
-            'montant_commission' => 'decimal:2',
-            'montant_net_agriculteur' => 'decimal:2',
-            'frais_livraison' => 'decimal:2',
-            'cout_livraison' => 'decimal:2',
-            'montant_total' => 'decimal:2',
-            'contribution_plateforme' => 'decimal:2',
+            'montant_commission' => 'decimal:3',
+            'montant_net_agriculteur' => 'decimal:3',
+            'frais_livraison' => 'decimal:3',
+            'cout_livraison' => 'decimal:3',
+            'montant_total' => 'decimal:3',
+            'contribution_plateforme' => 'decimal:3',
         ];
     }
 
     public function calculerMontants(): void
     {
         $sousTotal = $this->lignes->sum(fn (LigneCommande $ligne): float => (float) $ligne->sous_total_ligne);
-        $sousTotal = round($sousTotal, 2);
+        $sousTotal = round($sousTotal, 3);
 
         $tauxCommission = (float) $this->taux_commission;
-        $montantCommission = round($sousTotal * $tauxCommission, 2);
-        $montantNetAgriculteur = round($sousTotal - $montantCommission, 2);
+        $montantCommission = round($sousTotal * $tauxCommission, 3);
+        $montantNetAgriculteur = round($sousTotal - $montantCommission, 3);
 
         $fraisLivraison = $this->mode_recuperation === ModeRecuperation::Livraison
-            ? round((float) $this->frais_livraison, 2)
+            ? round((float) $this->frais_livraison, 3)
             : 0.00;
         $coutLivraison = $this->mode_recuperation === ModeRecuperation::Livraison
-            ? round((float) $this->cout_livraison, 2)
+            ? round((float) $this->cout_livraison, 3)
             : 0.00;
 
-        $montantTotal = round($sousTotal + $fraisLivraison, 2);
-        $contributionPlateforme = round($montantCommission + ($fraisLivraison - $coutLivraison), 2);
+        $montantTotal = round($sousTotal + $fraisLivraison, 3);
+        $contributionPlateforme = round($montantCommission + ($fraisLivraison - $coutLivraison), 3);
 
         $this->sous_total_produits = $sousTotal;
         $this->montant_commission = $montantCommission;
