@@ -109,6 +109,10 @@ export const api = {
     login: (payload) => apiRequest('/auth/login', { method: 'POST', body: payload }),
     logout: () => apiRequest('/auth/logout', { method: 'POST' }),
     me: () => apiRequest('/auth/me'),
+    motDePasseOublie: (email) =>
+      apiRequest('/auth/mot-de-passe/oublie', { method: 'POST', body: { email } }),
+    reinitialiserMotDePasse: (payload) =>
+      apiRequest('/auth/mot-de-passe/reinitialiser', { method: 'POST', body: payload }),
     updateProfile: (payload) => apiRequest('/auth/profile', { method: 'PUT', body: payload }),
   },
 
@@ -127,6 +131,7 @@ export const api = {
     list: (params) => apiRequest('/commandes', { params }),
     show: (id) => apiRequest(`/commandes/${id}`),
     create: (payload) => apiRequest('/commandes', { method: 'POST', body: payload }),
+    annuler: (id) => apiRequest(`/commandes/${id}/annuler`, { method: 'POST' }),
     simulerPaiement: (id, payload = {}) =>
       apiRequest(`/commandes/${id}/paiement/simuler`, { method: 'POST', body: payload }),
   },
@@ -175,6 +180,7 @@ export const api = {
       apiRequest(`/agriculteur/commandes/${id}/statut`, { method: 'PATCH', body: { statut } }),
     dashboard: () => apiRequest('/agriculteur/dashboard'),
     diagnostics: () => apiRequest('/agriculteur/ai/diagnostic-plante'),
+    previsions: (params) => apiRequest('/agriculteur/ai/previsions', { params }),
     demanderDiagnostic: (formData) =>
       apiRequest('/agriculteur/ai/diagnostic-plante', {
         method: 'POST',
@@ -186,6 +192,9 @@ export const api = {
   // Admin space
   admin: {
     dashboard: () => apiRequest('/admin/dashboard'),
+    utilisateurs: (params) => apiRequest('/admin/utilisateurs', { params }),
+    suspendreUtilisateur: (id, payload) =>
+      apiRequest(`/admin/utilisateurs/${id}/suspension`, { method: 'PATCH', body: payload }),
     verifications: (params) => apiRequest('/admin/verifications', { params }),
     decideVerification: (documentId, payload) =>
       apiRequest(`/admin/verifications/${documentId}`, { method: 'PATCH', body: payload }),

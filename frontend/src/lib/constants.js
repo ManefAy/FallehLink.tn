@@ -82,8 +82,8 @@ export const COMMANDE_STATUTS = {
 export function formatTnd(value) {
   const num = Number(value || 0);
   return `${num.toLocaleString('fr-TN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
   })} TND`;
 }
 

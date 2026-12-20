@@ -24,11 +24,13 @@ import { formatTnd } from '../../lib/constants';
 import { AdminVerificationsTab } from './AdminVerificationsTab';
 import { AdminModerationTab } from './AdminModerationTab';
 import { AdminReferentielsTab } from './AdminReferentielsTab';
+import { AdminUtilisateursTab } from './AdminUtilisateursTab';
 
 const TABS = [
   { id: 'overview', label: 'Tableau de bord', icon: BarChart3 },
   { id: 'verifications', label: 'Vérifications agriculteurs', icon: ShieldCheck },
   { id: 'moderation', label: 'Modération & Commandes', icon: Package },
+  { id: 'utilisateurs', label: 'Comptes & Suspensions', icon: Users },
   { id: 'referentiels', label: 'Catégories & Zones', icon: MapPin },
 ];
 
@@ -237,6 +239,8 @@ export function AdminDashboardPage() {
         {activeTab === 'verifications' && <AdminVerificationsTab onChanged={loadDashboard} />}
 
         {activeTab === 'moderation' && <AdminModerationTab onChanged={loadDashboard} />}
+
+        {activeTab === 'utilisateurs' && <AdminUtilisateursTab onChanged={loadDashboard} />}
 
         {activeTab === 'referentiels' && <AdminReferentielsTab />}
       </div>

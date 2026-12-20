@@ -13,6 +13,7 @@ import { AgriculteursPage } from './pages/AgriculteursPage';
 import { AgriculteurDetailPage } from './pages/AgriculteurDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { MotDePasseOubliePage, ReinitialiserMotDePassePage } from './pages/MotDePassePages';
 import { USER_ROLES } from './lib/constants';
 
 const ClientPanierPage = lazy(() =>
@@ -61,6 +62,8 @@ export default function App() {
                   <Route path="/agriculteurs/:id" element={<AgriculteurDetailPage />} />
                   <Route path="/connexion" element={<LoginPage />} />
                   <Route path="/inscription" element={<RegisterPage />} />
+                  <Route path="/mot-de-passe-oublie" element={<MotDePasseOubliePage />} />
+                  <Route path="/reinitialiser-mot-de-passe" element={<ReinitialiserMotDePassePage />} />
 
                   {/* Client Space */}
                   <Route

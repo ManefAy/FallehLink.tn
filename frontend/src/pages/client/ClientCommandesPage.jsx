@@ -35,6 +35,7 @@ export function ClientCommandesPage() {
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState(null);
   const [payingId, setPayingId] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
   // Quick client profile drawer
   const [showProfile, setShowProfile] = useState(false);
@@ -78,6 +79,19 @@ export function ClientCommandesPage() {
       notify(err?.message || 'Erreur lors de la simulation du paiement.', 'error');
     } finally {
       setPayingId(null);
+    }
+  }
+
+  async function handleCancelOrder(commandeId) {
+    setCancellingId(commandeId);
+    try {
+      await api.commandes.annuler(commandeId);
+      notify('Commande annulée. Le stock a été restitué au producteur.', 'success');
+      fetchOrders();
+    } catch (err) {
+      notify(err?.message || "Impossible d'annuler cette commande.", 'error');
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -452,6 +466,18 @@ export function ClientCommandesPage() {
                                 <CreditCard className="h-3.5 w-3.5" />
                               )}
                               Simuler le paiement maintenant
+                            </button>
+                          )}
+
+                          {cmd.annulable_par_client && (
+                            <button
+                              type="button"
+                              disabled={cancellingId === cmd.id}
+                              onClick={() => handleCancelOrder(cmd.id)}
+                              className="mt-3 ml-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                            >
+                              {cancellingId === cmd.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                              Annuler la commande
                             </button>
                           )}
                         </div>

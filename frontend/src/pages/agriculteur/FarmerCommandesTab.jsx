@@ -9,7 +9,7 @@ const NEXT_STATUS_OPTIONS = [
   { value: 'EN_PREPARATION', label: 'En préparation' },
   { value: 'EN_LIVRAISON', label: 'Expédier / En livraison' },
   { value: 'LIVREE', label: 'Marquer livrée' },
-  { value: 'ANNULEE', label: 'Annuler (restaure stock)' },
+  { value: 'ANNULEE', label: 'Refuser / Annuler (restaure stock)' },
 ];
 
 export function FarmerCommandesTab({ onUpdated }) {
@@ -143,7 +143,11 @@ export function FarmerCommandesTab({ onUpdated }) {
             {!isClosed && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold text-slate-500">Changer le statut :</span>
-                {NEXT_STATUS_OPTIONS.filter((opt) => opt.value !== cmd.statut).map((opt) => (
+                {NEXT_STATUS_OPTIONS.filter((opt) =>
+                  Array.isArray(cmd.statuts_suivants)
+                    ? cmd.statuts_suivants.includes(opt.value)
+                    : opt.value !== cmd.statut,
+                ).map((opt) => (
                   <button
                     key={opt.value}
                     type="button"

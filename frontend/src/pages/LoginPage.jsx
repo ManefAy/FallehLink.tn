@@ -168,6 +168,12 @@ export function LoginPage() {
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              <Link
+                to="/mot-de-passe-oublie"
+                className="mt-1.5 inline-block text-[11px] font-bold text-emerald-800 hover:underline"
+              >
+                Mot de passe oublié ?
+              </Link>
             </div>
 
             <button
