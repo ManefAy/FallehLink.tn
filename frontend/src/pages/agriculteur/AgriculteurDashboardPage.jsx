@@ -30,7 +30,6 @@ import { FarmerRecoltesTab } from './FarmerRecoltesTab';
 import { FarmerCommandesTab } from './FarmerCommandesTab';
 import { FarmerDiagnosticTab } from './FarmerDiagnosticTab';
 import { FarmerProfilTab } from './FarmerProfilTab';
-import { FarmerPrevisionsCard } from './FarmerPrevisionsCard';
 
 const TABS = [
   { id: 'overview', label: "Vue d'ensemble", icon: BarChart3 },
@@ -261,8 +260,6 @@ export function AgriculteurDashboardPage() {
                     )}
                   </div>
                 </div>
-
-                <FarmerPrevisionsCard />
               </>
             )}
           </div>

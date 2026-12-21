@@ -250,7 +250,5 @@ class DatabaseSeeder extends Seeder
                 'est_perissable' => true,
             ]
         );
-
-        $this->call(HistoriqueVentesSeeder::class);
     }
 }

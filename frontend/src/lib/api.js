@@ -180,7 +180,6 @@ export const api = {
       apiRequest(`/agriculteur/commandes/${id}/statut`, { method: 'PATCH', body: { statut } }),
     dashboard: () => apiRequest('/agriculteur/dashboard'),
     diagnostics: () => apiRequest('/agriculteur/ai/diagnostic-plante'),
-    previsions: (params) => apiRequest('/agriculteur/ai/previsions', { params }),
     demanderDiagnostic: (formData) =>
       apiRequest('/agriculteur/ai/diagnostic-plante', {
         method: 'POST',
