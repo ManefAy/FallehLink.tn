@@ -72,4 +72,15 @@ class AIController extends Controller
             'echange' => new EchangeChatbotClientResource($echange),
         ], 201);
     }
+
+    public function previsionsDemande(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'horizon' => ['sometimes', 'integer', 'min:1', 'max:30'],
+        ]);
+
+        return response()->json(
+            $this->aiService->previsionDemande($request->user(), (int) ($validated['horizon'] ?? 7))
+        );
+    }
 }

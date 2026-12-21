@@ -101,6 +101,8 @@ Route::prefix('v1')->group(function (): void {
                     ->name('api.v1.agriculteur.ai.diagnostic.index');
                 Route::post('/ai/diagnostic-plante', [AIController::class, 'demanderDiagnostic'])
                     ->name('api.v1.agriculteur.ai.diagnostic.store');
+                Route::get('/ai/previsions', [AIController::class, 'previsionsDemande'])
+                    ->name('api.v1.agriculteur.ai.previsions');
             });
 
         // Espace Administrateur
